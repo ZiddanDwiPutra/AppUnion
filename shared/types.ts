@@ -71,12 +71,15 @@ export interface ProcessState {
   pid?: number
 }
 
+export type WindowTheme = 'acrylic' | 'mica' | 'solid'
+
 export interface AppSettings {
   maxScanDepth: number
   ignoredDirs: string[]
   viewMode: ViewMode
   fontSize: number
   runOnStartup: boolean
+  windowTheme?: WindowTheme
 }
 
 export interface ActionResult {
@@ -85,7 +88,7 @@ export interface ActionResult {
 }
 
 export interface ZixfiApi {
-  selectFolder: () => Promise<string | null>
+  selectFolder: () => Promise<string[]>
   selectThumbnail: () => Promise<string | null>
   scanFolder: (folderPath: string, maxDepth?: number) => Promise<ScannedProject>
   loadProjects: () => Promise<ScannedProject[]>

@@ -1,4 +1,5 @@
-import { Box, FolderGit2, Layers, Power, ScrollText, Settings, ShieldCheck, Square } from 'lucide-react'
+import { FolderGit2, Layers, Power, ScrollText, Settings, ShieldCheck, Square } from 'lucide-react'
+import { AppUnionLogo } from './AppUnionLogo'
 
 export type NavTab = 'projects' | 'stacks' | 'settings'
 
@@ -37,13 +38,11 @@ export const Sidebar = ({
   ]
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-slate-800 bg-[#0F172A]">
+    <aside className="flex w-60 shrink-0 flex-col border-r border-white/10 bg-white/[0.06] backdrop-blur-md">
       <div className="flex items-center gap-3 border-b border-slate-800 px-4 py-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1D63ED] text-white shadow-sm">
-          <Box className="h-5 w-5" />
-        </div>
+        <AppUnionLogo className="h-9 w-9 shrink-0 shadow-sm" />
         <div>
-          <h1 className="text-sm font-bold tracking-wide text-white">ZixfiApp</h1>
+          <h1 className="text-sm font-bold tracking-wide text-white">AppUnion</h1>
           <p className="text-[11px] text-slate-400">Stack Scanner</p>
         </div>
       </div>

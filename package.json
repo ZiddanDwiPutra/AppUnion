@@ -1,5 +1,5 @@
 {
-  "name": "zixfi-app",
+  "name": "app-union",
   "private": true,
   "version": "1.0.0",
   "description": "Offline Windows Desktop Project Stack Scanner & Runner",
@@ -38,16 +38,18 @@
     "vite-plugin-electron-renderer": "^0.14.6"
   },
   "build": {
-    "appId": "com.zixfi.app",
-    "productName": "ZixfiApp",
+    "appId": "com.appunion.app",
+    "productName": "AppUnion",
     "directories": {
       "output": "release"
     },
     "files": [
       "dist",
-      "dist-electron"
+      "dist-electron",
+      "build/icon.png"
     ],
     "win": {
+      "icon": "build/icon.png",
       "target": [
         "nsis",
         "portable"

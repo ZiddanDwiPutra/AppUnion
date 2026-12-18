@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { app, BrowserWindow, dialog, ipcMain, session } from 'electron'
-import type { AppSettings, PackageManager, ScannedProject } from '../shared/types'
+import type { AppSettings, PackageManager, ScannedProject, WindowTheme } from '../shared/types'
 import {
   hasRunningProcesses,
   startProjectProcess,
@@ -29,14 +29,28 @@ let isQuitting = false
 
 const getMainWindow = (): BrowserWindow | null => mainWindow
 
+const applyWindowTheme = (theme: WindowTheme = 'acrylic'): void => {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return
+  }
+  const material = theme === 'solid' ? 'none' : theme
+  try {
+    mainWindow.setBackgroundMaterial(material)
+  } catch {
+    return
+  }
+}
+
 const createMainWindow = (): void => {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
     minWidth: 960,
     minHeight: 640,
-    backgroundColor: '#0B1120',
-    title: 'ZixfiApp',
+    backgroundColor: '#00000000',
+    backgroundMaterial: 'acrylic',
+    icon: path.join(__dirname, '../build/icon.png'),
+    title: 'AppUnion',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -88,17 +102,17 @@ const registerIpcHandlers = (): void => {
   ipcMain.handle('dialog:selectFolder', async () => {
     const win = getMainWindow()
     const options: Electron.OpenDialogOptions = {
-      properties: ['openDirectory'],
-      title: 'Select Project Folder',
+      properties: ['openDirectory', 'multiSelections'],
+      title: 'Select Project Folders',
     }
     const result = win
       ? await dialog.showOpenDialog(win, options)
       : await dialog.showOpenDialog(options)
 
     if (result.canceled || result.filePaths.length === 0) {
-      return null
+      return []
     }
-    return result.filePaths[0]
+    return result.filePaths
   })
 
   ipcMain.handle('dialog:selectThumbnail', async () => {
@@ -154,6 +168,7 @@ const registerIpcHandlers = (): void => {
   ipcMain.handle('storage:saveSettings', async (_event, settings: AppSettings) => {
     await saveSettingsToDisk(settings)
     applyLoginItemSetting(Boolean(settings.runOnStartup))
+    applyWindowTheme(settings.windowTheme)
   })
 
   ipcMain.handle('app:quit', async () => {
@@ -222,6 +237,7 @@ void app.whenReady().then(async () => {
   applyLoginItemSetting(settings.runOnStartup)
   registerIpcHandlers()
   createMainWindow()
+  applyWindowTheme(settings.windowTheme)
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

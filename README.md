@@ -1,4 +1,4 @@
-# ZixfiApp
+# AppUnion
 
 Aplikasi desktop Windows berbasis **Electron + React + TypeScript + Vite + Tailwind CSS** untuk memindai, mengelola, dan menjalankan project lokal secara **full offline** (tanpa koneksi internet, tanpa telemetry, dan dengan CSP ketat `connect-src 'none'`).
 

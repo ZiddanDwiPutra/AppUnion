@@ -117,14 +117,16 @@ export const App = () => {
   }, [])
 
   const handleSelectAndScan = useCallback(async () => {
-    const folderPath = await window.zixfiApi.selectFolder()
-    if (!folderPath) {
+    const folderPaths = await window.zixfiApi.selectFolder()
+    if (folderPaths.length === 0) {
       return
     }
     setIsScanning(true)
     try {
-      const scanned = await window.zixfiApi.scanFolder(folderPath, settings.maxScanDepth)
-      upsertProject(scanned)
+      for (const folderPath of folderPaths) {
+        const scanned = await window.zixfiApi.scanFolder(folderPath, settings.maxScanDepth)
+        upsertProject(scanned)
+      }
       setActiveTab('projects')
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to scan folder')
@@ -340,8 +342,15 @@ export const App = () => {
     return activeLogTargetId ? resolveTargetName(activeLogTargetId) : ''
   }, [activeLogTargetId, resolveTargetName])
 
+  const rootBgClass =
+    settings.windowTheme === 'solid'
+      ? 'bg-[#0B1120]'
+      : settings.windowTheme === 'mica'
+        ? 'bg-white/[0.03]'
+        : 'bg-white/[0.05]'
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0B1120] text-slate-100">
+    <div className={`bg-honeycomb flex h-screen w-screen overflow-hidden ${rootBgClass} text-slate-100`}>
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}

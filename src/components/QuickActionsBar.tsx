@@ -1,6 +1,9 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Code2,
   FolderOpen,
+  MoreHorizontal,
   Play,
   RefreshCw,
   Rocket,
@@ -52,9 +55,55 @@ export const QuickActionsBar = ({
   onRescan,
   onRemove,
 }: QuickActionsBarProps) => {
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const defaultScript = pickDefaultScript(scripts)
   const canRun = packageManager !== null && defaultScript !== null
   const isRunning = processStatus === 'running'
+
+  const toggleMenu = () => {
+    if (!moreOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect()
+      const menuWidth = 192
+      const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8))
+      const top = rect.bottom + 6
+      setMenuPos({ top, left })
+    }
+    setMoreOpen((prev) => !prev)
+  }
+
+  useEffect(() => {
+    if (!moreOpen) {
+      return
+    }
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(target)
+      ) {
+        setMoreOpen(false)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMoreOpen(false)
+      }
+    }
+    const handleScroll = () => setMoreOpen(false)
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('scroll', handleScroll, true)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('scroll', handleScroll, true)
+    }
+  }, [moreOpen])
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -105,53 +154,88 @@ export const QuickActionsBar = ({
       </button>
 
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => onOpenVsCode(targetPath)}
-        title="Open in VS Code"
+        onClick={toggleMenu}
+        title="More Actions"
         className="rounded border border-slate-700 bg-slate-800 p-1.5 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
       >
-        <Code2 className="h-3.5 w-3.5" />
+        <MoreHorizontal className="h-3.5 w-3.5" />
       </button>
 
-      <button
-        type="button"
-        onClick={() => onOpenTerminal(targetPath)}
-        title="Open in Terminal"
-        className="rounded border border-slate-700 bg-slate-800 p-1.5 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
-      >
-        <Terminal className="h-3.5 w-3.5" />
-      </button>
+      {moreOpen &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{ top: menuPos.top, left: menuPos.left }}
+            className="fixed z-[9999] w-48 rounded-lg border border-white/15 bg-slate-900/95 p-1.5 shadow-2xl backdrop-blur-md"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false)
+                onOpenVsCode(targetPath)
+              }}
+              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-slate-200 transition-colors hover:bg-white/10"
+            >
+              <Code2 className="h-3.5 w-3.5 text-slate-400" />
+              <span>Open in VS Code</span>
+            </button>
 
-      <button
-        type="button"
-        onClick={() => onShowExplorer(targetPath)}
-        title="Show in Explorer"
-        className="rounded border border-slate-700 bg-slate-800 p-1.5 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
-      >
-        <FolderOpen className="h-3.5 w-3.5" />
-      </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false)
+                onOpenTerminal(targetPath)
+              }}
+              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-slate-200 transition-colors hover:bg-white/10"
+            >
+              <Terminal className="h-3.5 w-3.5 text-slate-400" />
+              <span>Open in Terminal</span>
+            </button>
 
-      {onRescan && (
-        <button
-          type="button"
-          onClick={onRescan}
-          title="Rescan Folder"
-          className="rounded border border-slate-700 bg-slate-800 p-1.5 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-        </button>
-      )}
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false)
+                onShowExplorer(targetPath)
+              }}
+              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-slate-200 transition-colors hover:bg-white/10"
+            >
+              <FolderOpen className="h-3.5 w-3.5 text-slate-400" />
+              <span>Show in Explorer</span>
+            </button>
 
-      {onRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          title="Remove from list"
-          className="rounded border border-slate-700 bg-slate-800 p-1.5 text-slate-400 transition-colors hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
-      )}
+            {onRescan && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false)
+                  onRescan()
+                }}
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-slate-200 transition-colors hover:bg-white/10"
+              >
+                <RefreshCw className="h-3.5 w-3.5 text-slate-400" />
+                <span>Rescan Folder</span>
+              </button>
+            )}
+
+            {onRemove && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false)
+                  onRemove()
+                }}
+                className="mt-1 flex w-full items-center gap-2 rounded-md border-t border-white/10 px-2.5 pt-2 pb-1.5 text-left text-xs text-rose-300 transition-colors hover:bg-rose-500/15"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Remove from list</span>
+              </button>
+            )}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
